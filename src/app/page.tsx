@@ -21,40 +21,62 @@ const productPhotos: Record<string, string> = { Tomatoes: farmPhotos[0], Cucumbe
 function ContactForm({ type = "contact", product = "" }: { type?: "contact" | "quote"; product?: string }) {
   const [started] = useState(() => Date.now());
   const [state, setState] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [whatsappLink, setWhatsappLink] = useState("");
   const { register, handleSubmit, reset } = useForm<Record<string, string>>();
-  async function submit(values: Record<string, string>) {
-    setBusy(true); setState("");
-    const data = { ...values };
-    Object.assign(data, { formStartedAt: started });
+  function submit(values: Record<string, string>) {
+    setState(""); setWhatsappLink("");
+    const data: Record<string, string | number> = { ...values, formStartedAt: started };
     const validation = (type === "quote" ? quoteSchema : contactSchema).safeParse(data);
-    if (!validation.success) { setBusy(false); setState("Please check the required fields and try again."); return; }
-    if (type === "quote") {
-      const message = `Hello SANEJO, I’m asking about ${String(data.product)}. Company: ${String(data.company)}. Quantity: ${String(data.quantity)} per week. Delivery area: ${String(data.area)}. ${String(data.message)}`;
-      window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-    }
-    const endpoint = type === "quote" ? "/api/quote" : "/api/contact";
-    try {
-      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "Please try again.");
-      setState("Thanks, your message has been sent."); reset();
-    } catch (error) { setState(error instanceof Error ? error.message : "Unable to send. Please use WhatsApp."); }
-    finally { setBusy(false); }
+    if (!validation.success) { setState("Please check the required fields and try again."); return; }
+
+    const message = type === "quote"
+      ? [
+          "Hello SANEJO Agribusiness,",
+          "",
+          "I would like to request a quote and check availability for:",
+          `- Product: ${data.product}`,
+          `- Quantity: ${data.quantity} per week`,
+          `- Delivery area: ${data.area}`,
+          "",
+          "My details:",
+          `- Name: ${data.name}`,
+          `- Business: ${data.company}`,
+          `- Phone: ${data.phone}`,
+          `- Email: ${data.email}`,
+          "",
+          `Additional details: ${data.message}`,
+        ].join("\n")
+      : [
+          "Hello SANEJO Agribusiness,",
+          "",
+          `I would like to get in touch about ${data.interest || "your produce and services"}.`,
+          "",
+          "My details:",
+          `- Name: ${data.name}`,
+          `- Phone: ${data.phone}`,
+          `- Email: ${data.email}`,
+          "",
+          "Message:",
+          data.message,
+        ].join("\n");
+    const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+    setWhatsappLink(url);
+    setState("Your message is ready in WhatsApp. Review it there and tap Send to contact our team.");
+    window.open(url, "_blank", "noopener,noreferrer");
+    reset();
   }
   return <form className="form-card" onSubmit={handleSubmit(submit)}>
-    <h3>{type === "quote" ? "Request a quote" : "Send us a message"}</h3><p>Tell us what you need and we’ll get back to you.</p>
+    <h3>{type === "quote" ? "Request a quote" : "Send us a message"}</h3><p>{type === "quote" ? "We will organize your order details into a clear WhatsApp request." : "Your message will open in WhatsApp for you to review and send."}</p>
     <label className="field" style={{ position: "absolute", left: "-10000px" }}>Leave this empty<input {...register("website")} tabIndex={-1} autoComplete="off" /></label>
     {type === "quote" && <><label className="field">Company<input {...register("company")} required placeholder="Your business" /></label><div className="form-row"><label className="field">Product<input {...register("product")} required defaultValue={product} placeholder="What do you need?" /></label><label className="field">Quantity per week<input {...register("quantity")} required placeholder="e.g. 30 kg" /></label></div><label className="field">Delivery area<input {...register("area")} required placeholder="Town or district" /></label></>}
     <div className="form-row"><label className="field">Name<input {...register("name")} required autoComplete="name" placeholder="Your name" /></label><label className="field">Phone<input {...register("phone")} required autoComplete="tel" placeholder="+250 ..." /></label></div>
     <label className="field">Email<input {...register("email")} required type="email" autoComplete="email" placeholder="you@example.com" /></label>
-    {type === "contact" && <label className="field">I’m interested in<select {...register("interest")}><option>Buying produce</option><option>Training or internship</option><option>Research partnership</option><option>Other</option></select></label>}
+    {type === "contact" && <label className="field">I'm interested in<select {...register("interest")}><option>Buying produce</option><option>Training or internship</option><option>Research partnership</option><option>Other</option></select></label>}
     <label className="field">Message<textarea {...register("message")} required minLength={10} placeholder="How can we help?" /></label>
-    <button className="button button-primary" disabled={busy} type="submit">{busy ? "Sending…" : "Send message"}<Send size={15} /></button>
-    {state && <p className="status" role="status">{state} {!state.startsWith("Thanks") && <a href={`https://wa.me/${site.whatsapp}`}><u>Message us on WhatsApp</u></a>}</p>}
+    <button className="button button-primary" type="submit">Continue to WhatsApp<MessageCircle size={15} /></button>
+    {state && <p className="status" role="status">{state} {whatsappLink && <a href={whatsappLink} target="_blank" rel="noreferrer"><u>Open WhatsApp</u></a>}</p>}
   </form>;
 }
-
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [order, setOrder] = useState<string | null>(null);

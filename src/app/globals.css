@@ -361,3 +361,17 @@ section[id]{scroll-margin-top:90px}
 .footer-social a:hover{color:#fff;transform:translateY(-2px)}
 .footer-social svg{flex:none}
 @media(max-width:560px){.brand img{width:58px;height:58px}.about-principles{grid-template-columns:1fr}}
+
+/* Mobile hero: read the message first, then reveal the grower below it. */
+@media(max-width:560px){
+  .hero{min-height:max(780px,100svh);height:auto;padding:76px 0 0;align-items:flex-start}
+  .hero-shell{position:relative;z-index:4;width:calc(100% - 36px)}
+  .hero-content{max-width:100%;padding:25px 0 0}
+  .hero h1{font-size:clamp(2.25rem,10.2vw,2.8rem);line-height:1.02;margin:0 0 12px}
+  .hero-copy{font-size:13px;line-height:1.45;max-width:350px}
+  .hero-actions{gap:8px;margin:14px 0 0}
+  .hero .button{font-size:11px;padding:10px 12px;min-height:41px}
+  .hero-person{z-index:3;right:-5%;bottom:0;width:122vw;height:40%}
+  .hero-person img{object-position:center bottom}
+  .hero-ridge{z-index:5;bottom:-45px;height:150px}
+}
