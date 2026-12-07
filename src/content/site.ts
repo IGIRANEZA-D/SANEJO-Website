@@ -12,4 +12,4 @@ export const products = [
   { name: "Cucumbers", note: "Clean, crisp cucumbers grown with care.", season: "Ask about availability", art: "cucumber" },
   { name: "Bell peppers", note: "Colorful peppers selected for quality and freshness.", season: "Ask about availability", art: "pepper" },
 ];
-export const galleryItems = ["Growing together", "A closer look at the harvest", "Fresh from the greenhouse", "Learning in the demonstration farm", "Careful grading", "Vegetables grown with care", "Training in the field", "Growing through every season", "Harvest day", "A place to learn", "From planting to picking", "Rooted in Rwanda"];
+export const galleryItems = ["Tomato care in the greenhouse", "Learning among the crops", "Seedling training", "Hands-on greenhouse work", "SANEJO team in the field", "Daily care for healthy crops", "Fresh cucumbers", "Bell peppers grown with care"];
