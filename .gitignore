@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.next-validation/
+out/
+build/
+coverage/
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.tsbuildinfo
